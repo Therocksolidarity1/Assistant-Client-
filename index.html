@@ -368,7 +368,20 @@ function saveSub(){
   .then(function(r){if(r&&r.error)console.warn('push',r.error.message)}).catch(function(e){console.warn('push',e)});
 }
 function setBadge(n){try{if(navigator.setAppBadge){n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
-
+$('trk').onclick=function(){
+ if(!cur)return;
+ sb.from('client_shipments').select('carrier,tracking_number').eq('user_id',cur).then(function(r){
+  var rows=r.data||[];
+  var list=rows.map(function(x){return x.carrier+' : '+x.tracking_number}).join('\n');
+  var c=prompt((list?'Suivis actuels :\n'+list+'\n\n':'')+'Moyen de livraison pour '+curName+' (ex : DHL Express) :',rows[0]?rows[0].carrier:'DHL Express');
+  if(c===null)return;c=c.trim();if(!c)return;
+  var c0=rows.filter(function(x){return x.carrier===c})[0];
+  var n=prompt('Numéro de suivi '+c+' (laisser vide pour supprimer) :',c0?c0.tracking_number:'');
+  if(n===null)return;n=n.trim();
+  var p=n?sb.from('client_shipments').upsert({user_id:cur,carrier:c,tracking_number:n,updated_at:new Date().toISOString()},{onConflict:'user_id,carrier'}):sb.from('client_shipments').delete().eq('user_id',cur).eq('carrier',c);
+  p.then(function(x){toast(x.error?('Erreur : '+x.error.message):(n?'Numéro enregistré':'Numéro supprimé'))});
+ });
+};
 start();
 </script>
 </body>

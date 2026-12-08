@@ -50,7 +50,7 @@ header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env
 #chat{flex:1;min-height:0;display:flex;flex-direction:column;background:#e6edf7}
 #msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:6px}
 .day{align-self:center;background:rgba(15,23,42,.14);color:#334155;font-size:12px;padding:3px 12px;border-radius:999px;margin:8px 0 4px}
-.m{max-width:82%;padding:8px 12px 6px;border-radius:18px;font-size:15px;line-height:1.38;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;max-width:82%;padding:8px 12px 6px;border-radius:18px;font-size:15px;line-height:1.38;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap;box-shadow:0 1px 2px rgba(15,23,42,.12)}
 .m.client{align-self:flex-start;background:#fff;border-bottom-left-radius:5px}
 .m.admin{align-self:flex-end;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-bottom-right-radius:5px}
 .m img,.m video{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:0 0 5px;background:#0001}
@@ -92,9 +92,9 @@ header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env
 <header>
   <button class="ib" id="back" hidden aria-label="Retour">&#8592;</button>
   <div id="ttl"><b id="title">Nova Market</b><span id="sub">Messages clients</span></div>
-  <button class="ib" id="inst" hidden aria-label="Installer">&#128242;</button>
+  <button class="ib" id="inst" hidden aria-label="Installer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
   <button class="ib" id="notif" hidden aria-label="Notifications">&#128276;</button>
-  <button class="ib" id="out" hidden aria-label="Quitter">&#9211;</button>
+  <button class="ib" id="out" hidden aria-label="Quitter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
 </header>
 
 <div id="login">
@@ -249,13 +249,16 @@ function markRead(id){sb.from('chat_messages').update({read:true}).eq('user_id',
 $('msgs').addEventListener('click',function(e){
   var t=e.target;
   if(t.tagName==='IMG'){var v=document.createElement('div');v.id='viewer';v.innerHTML='<img src="'+esc(t.src)+'" alt="">';v.onclick=function(){v.remove()};document.body.appendChild(v);return}
-  if(t.tagName==='VIDEO'||t.tagName==='A')return;
-  var m=t.closest('.m.admin');if(m)sheet(m.dataset.id);
+});
+$('msgs').addEventListener('contextmenu',function(e){
+  e.preventDefault();
+  var m=e.target.closest('.m');if(m)sheet(m.dataset.id);
 });
 function sheet(id){
   var m=msgMap[id];if(!m)return;
   var s=document.createElement('div');s.id='sheet';
-  s.innerHTML='<div>'+(m.body&&!m.media_url?'<button data-a="e">✏️ Modifier le message</button>':'')+(m.body?'<button data-a="c">📋 Copier le texte</button>':'')+'<button class="d" data-a="d">🗑️ Supprimer</button><button data-a="x">Annuler</button></div>';
+  var mine=m.sender==='admin';
+  s.innerHTML='<div>'+(mine&&m.body&&!m.media_url?'<button data-a="e">✏️ Modifier le message</button>':'')+(m.body?'<button data-a="c">📋 Copier le texte</button>':'')+(mine?'<button class="d" data-a="d">🗑️ Supprimer</button>':'')+'<button data-a="x">Annuler</button></div>';
   s.onclick=function(e){
     var a=e.target.getAttribute&&e.target.getAttribute('data-a');
     if(e.target===s||a==='x'){s.remove();return}

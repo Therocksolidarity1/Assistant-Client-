@@ -92,6 +92,7 @@ header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env
 <header>
   <button class="ib" id="back" hidden aria-label="Retour">&#8592;</button>
   <div id="ttl"><b id="title">Nova Market</b><span id="sub">Messages clients</span></div>
+  <button class="ib" id="trk" hidden aria-label="Suivi">&#128230;</button>
   <button class="ib" id="inst" hidden aria-label="Installer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
   <button class="ib" id="notif" hidden aria-label="Notifications">&#128276;</button>
   <button class="ib" id="out" hidden aria-label="Quitter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
@@ -144,7 +145,7 @@ var me=null,cur=null,curName='',convs={},msgMap={},editId=null,lastSig='',busy=f
 
 function toast(t){var d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 function view(v){$('login').hidden=v!=='login';$('app').hidden=v!=='app';$('chat').hidden=v!=='chat';$('back').hidden=v!=='chat';
-  $('out').hidden=v==='login';
+  $('out').hidden=v==='login';if($('trk'))$('trk').hidden=v!=='chat';
   if(v!=='chat'){$('title').textContent='Nova Market';$('sub').textContent='Messages clients'}}
 function hm(d){return new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function dayLabel(d){var a=new Date(d),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
@@ -368,7 +369,7 @@ function saveSub(){
   .then(function(r){if(r&&r.error)console.warn('push',r.error.message)}).catch(function(e){console.warn('push',e)});
 }
 function setBadge(n){try{if(navigator.setAppBadge){n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
-$('trk').onclick=function(){
+if($('trk'))$('trk').onclick=function(){
  if(!cur)return;
  sb.from('client_shipments').select('carrier,tracking_number').eq('user_id',cur).then(function(r){
   var rows=r.data||[];
